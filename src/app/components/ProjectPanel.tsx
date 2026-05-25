@@ -1,13 +1,23 @@
-import { useState } from 'react';
-import { FolderOpen, Plus, Search, Filter, Clock, CheckCircle2, AlertCircle, Loader2, TrendingDown } from 'lucide-react';
-import { motion } from 'motion/react';
+import { useState } from "react";
+import {
+  FolderOpen,
+  Plus,
+  Search,
+  Filter,
+  Clock,
+  CheckCircle2,
+  AlertCircle,
+  Loader2,
+  TrendingDown,
+} from "lucide-react";
+import { motion } from "motion/react";
 
 interface Project {
   id: string;
   name: string;
   description: string;
   phase: string;
-  status: 'running' | 'completed' | 'failed' | 'waiting_approval';
+  status: "running" | "completed" | "failed" | "waiting_approval";
   progress: number;
   costSaved: number;
   createdAt: string;
@@ -15,50 +25,54 @@ interface Project {
 
 const mockProjects: Project[] = [
   {
-    id: 'ecommerce-redesign',
-    name: 'E-commerce Redesign',
-    description: 'Customer portal with auth and dashboard',
-    phase: 'development',
-    status: 'running',
+    id: "ecommerce-redesign",
+    name: "E-commerce Redesign",
+    description: "Customer portal with auth and dashboard",
+    phase: "development",
+    status: "running",
     progress: 65,
     costSaved: 12.45,
-    createdAt: '2h ago',
+    createdAt: "2h ago",
   },
   {
-    id: 'mobile-api',
-    name: 'Mobile API Gateway',
-    description: 'REST API for mobile apps',
-    phase: 'testing',
-    status: 'running',
+    id: "mobile-api",
+    name: "Mobile API Gateway",
+    description: "REST API for mobile apps",
+    phase: "testing",
+    status: "running",
     progress: 82,
-    costSaved: 8.20,
-    createdAt: '5h ago',
+    costSaved: 8.2,
+    createdAt: "5h ago",
   },
   {
-    id: 'analytics-dashboard',
-    name: 'Analytics Dashboard',
-    description: 'Real-time metrics and reporting',
-    phase: 'approval_qa',
-    status: 'waiting_approval',
+    id: "analytics-dashboard",
+    name: "Analytics Dashboard",
+    description: "Real-time metrics and reporting",
+    phase: "approval_qa",
+    status: "waiting_approval",
     progress: 100,
-    costSaved: 15.80,
-    createdAt: '1d ago',
+    costSaved: 15.8,
+    createdAt: "1d ago",
   },
 ];
 
-export function ProjectPanel({ onProjectSelect }: { onProjectSelect: (project: Project) => void }) {
+export function ProjectPanel({
+  onProjectSelect,
+}: {
+  onProjectSelect: (project: Project) => void;
+}) {
   const [projects] = useState<Project[]>(mockProjects);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'running':
+      case "running":
         return <Loader2 className="w-4 h-4 animate-spin text-blue-600" />;
-      case 'completed':
+      case "completed":
         return <CheckCircle2 className="w-4 h-4 text-green-600" />;
-      case 'failed':
+      case "failed":
         return <AlertCircle className="w-4 h-4 text-red-600" />;
-      case 'waiting_approval':
+      case "waiting_approval":
         return <Clock className="w-4 h-4 text-amber-600" />;
       default:
         return null;
@@ -67,19 +81,19 @@ export function ProjectPanel({ onProjectSelect }: { onProjectSelect: (project: P
 
   const getPhaseLabel = (phase: string) => {
     const phases: Record<string, string> = {
-      req_design: 'Requirements & Design',
-      development: 'Development',
-      security: 'Security Scan',
-      testing: 'Testing',
-      approval_qa: 'QA Approval',
-      infra_provision: 'Infrastructure',
-      gitops_deploy: 'Deployment',
+      req_design: "Requirements & Design",
+      development: "Development",
+      security: "Security Scan",
+      testing: "Testing",
+      approval_qa: "QA Approval",
+      infra_provision: "Infrastructure",
+      gitops_deploy: "Deployment",
     };
     return phases[phase] || phase;
   };
 
   return (
-    <div className="w-96 bg-white border-l border-border flex flex-col h-full">
+    <div className="w-72 bg-white border-l border-border flex flex-col h-full">
       {/* Header */}
       <div className="p-4 border-b border-border">
         <div className="flex items-center justify-between mb-4">
@@ -106,9 +120,15 @@ export function ProjectPanel({ onProjectSelect }: { onProjectSelect: (project: P
 
         {/* Filter */}
         <div className="flex gap-2 mt-3">
-          <button className="px-3 py-1 text-xs bg-primary text-primary-foreground rounded-md">All</button>
-          <button className="px-3 py-1 text-xs bg-accent text-accent-foreground rounded-md">Running</button>
-          <button className="px-3 py-1 text-xs bg-accent text-accent-foreground rounded-md">Waiting</button>
+          <button className="px-3 py-1 text-xs bg-primary text-primary-foreground rounded-md">
+            All
+          </button>
+          <button className="px-3 py-1 text-xs bg-accent text-accent-foreground rounded-md">
+            Running
+          </button>
+          <button className="px-3 py-1 text-xs bg-accent text-accent-foreground rounded-md">
+            Waiting
+          </button>
           <button className="px-3 py-1 text-xs bg-accent text-accent-foreground rounded-md flex items-center gap-1">
             <Filter className="w-3 h-3" />
           </button>
@@ -118,7 +138,9 @@ export function ProjectPanel({ onProjectSelect }: { onProjectSelect: (project: P
       {/* Projects List */}
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
         {projects
-          .filter((p) => p.name.toLowerCase().includes(searchQuery.toLowerCase()))
+          .filter((p) =>
+            p.name.toLowerCase().includes(searchQuery.toLowerCase()),
+          )
           .map((project) => (
             <motion.div
               key={project.id}
@@ -130,8 +152,12 @@ export function ProjectPanel({ onProjectSelect }: { onProjectSelect: (project: P
               {/* Header */}
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
-                  <h3 className="text-sm font-semibold text-foreground mb-1">{project.name}</h3>
-                  <p className="text-xs text-muted-foreground line-clamp-1">{project.description}</p>
+                  <h3 className="text-sm font-semibold text-foreground mb-1">
+                    {project.name}
+                  </h3>
+                  <p className="text-xs text-muted-foreground line-clamp-1">
+                    {project.description}
+                  </p>
                 </div>
                 {getStatusIcon(project.status)}
               </div>
@@ -145,7 +171,9 @@ export function ProjectPanel({ onProjectSelect }: { onProjectSelect: (project: P
                     animate={{ width: `${project.progress}%` }}
                   />
                 </div>
-                <span className="text-xs text-muted-foreground">{project.progress}%</span>
+                <span className="text-xs text-muted-foreground">
+                  {project.progress}%
+                </span>
               </div>
 
               {/* Metadata */}
@@ -158,7 +186,9 @@ export function ProjectPanel({ onProjectSelect }: { onProjectSelect: (project: P
                     <TrendingDown className="w-3 h-3" />
                     <span className="font-medium">${project.costSaved}</span>
                   </div>
-                  <span className="text-muted-foreground">{project.createdAt}</span>
+                  <span className="text-muted-foreground">
+                    {project.createdAt}
+                  </span>
                 </div>
               </div>
             </motion.div>
