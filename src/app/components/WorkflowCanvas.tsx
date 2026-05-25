@@ -1,24 +1,15 @@
-import { useState, useRef, useEffect } from "react";
-import { WorkflowNode, NodeData } from "./WorkflowNode";
+import { useState, useRef } from "react";
+import { NodeData } from "./WorkflowNode";
 import { FlywheelStatus } from "./FlywheelStatus";
 import { GovernancePanel } from "./GovernancePanel";
-import {
-  ZoomIn,
-  ZoomOut,
-  Maximize,
-  Play,
-  Save,
-  Download,
-  Upload,
-  Loader2,
-  CheckCircle2,
-  AlertCircle,
-  X,
-  Settings,
-  FileDown,
-  Shield,
-} from "lucide-react";
+import { Loader2, CheckCircle2, AlertCircle, X, Settings } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import ProjectsTable from "../modules/projects/Project";
+import DevelopmentAgentsPage from "../modules/agents/DevelopmentAgents";
+import SecurityAgentPage from "../modules/agents/SecurityAgent";
+import TestingAgentPage from "../modules/agents/TestingAgent";
+import InfrastructureAgentPage from "../modules/agents/InfraAgent";
+import GitOpsDeployPage from "../modules/agents/GitOpsAgent";
 
 interface Connection {
   id: string;
@@ -44,9 +35,8 @@ export function WorkflowCanvas({
   draggedFeature: any;
 }) {
   const [nodes, setNodes] = useState<NodeData[]>([]);
+  console.log("Nodes ", nodes);
   const [connections, setConnections] = useState<Connection[]>([]);
-  const [selectedNode, setSelectedNode] = useState<string | null>(null);
-  const [connectingFrom, setConnectingFrom] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
   const [backgroundTasks, setBackgroundTasks] = useState<BackgroundTask[]>([]);
   const [showTasks, setShowTasks] = useState(true);
@@ -56,16 +46,18 @@ export function WorkflowCanvas({
     null,
   );
   const canvasRef = useRef<HTMLDivElement>(null);
-
+  const [showHelloWorld, setShowHelloWorld] = useState(false);
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
+    setShowHelloWorld(true);
+
     if (!draggedFeature) return;
 
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return;
 
     const newNode: NodeData = {
-      id: `node-${Date.now()}`,
+      id: draggedFeature.id,
       type: draggedFeature.id,
       name: draggedFeature.name,
       icon: draggedFeature.icon,
@@ -75,66 +67,40 @@ export function WorkflowCanvas({
       status: "idle",
       progress: 0,
     };
-
-    setNodes([...nodes, newNode]);
+    console.log(newNode);
+    setNodes([newNode]);
   };
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
   };
 
-  const handleDeleteNode = (id: string) => {
-    setNodes(nodes.filter((n) => n.id !== id));
-    setConnections(connections.filter((c) => c.from !== id && c.to !== id));
-  };
-
-  const handleConnect = (
-    nodeId: string,
-    position: { x: number; y: number },
-  ) => {
-    if (!connectingFrom) {
-      setConnectingFrom(nodeId);
-    } else if (connectingFrom !== nodeId) {
-      const fromNode = nodes.find((n) => n.id === connectingFrom);
-      const toNode = nodes.find((n) => n.id === nodeId);
-
-      if (fromNode && toNode) {
-        const newConnection: Connection = {
-          id: `conn-${Date.now()}`,
-          from: connectingFrom,
-          to: nodeId,
-          fromPos: { x: fromNode.x + 256, y: fromNode.y + 60 },
-          toPos: { x: toNode.x, y: toNode.y + 60 },
-        };
-        setConnections([...connections, newConnection]);
-      }
-      setConnectingFrom(null);
-    }
-  };
-
-  const handleDragNode = (id: string, x: number, y: number) => {
-    setNodes(nodes.map((n) => (n.id === id ? { ...n, x, y } : n)));
-
-    // Update connection positions
-    setConnections(
-      connections.map((conn) => {
-        const newConn = { ...conn };
-        if (conn.from === id) {
-          const node = nodes.find((n) => n.id === id);
-          if (node) {
-            newConn.fromPos = { x: x + 256, y: y + 60 };
-          }
-        }
-        if (conn.to === id) {
-          const node = nodes.find((n) => n.id === id);
-          if (node) {
-            newConn.toPos = { x: x, y: y + 60 };
-          }
-        }
-        return newConn;
-      }),
-    );
-  };
+  const pages = [
+    {
+      id: "req_design",
+      component: <ProjectsTable />,
+    },
+    {
+      id: "development",
+      component: <DevelopmentAgentsPage />,
+    },
+    {
+      id: "security",
+      component: <SecurityAgentPage />,
+    },
+    {
+      id: "testing",
+      component: <TestingAgentPage />,
+    },
+    {
+      id: "infra_provision",
+      component: <InfrastructureAgentPage />,
+    },
+    {
+      id: "gitops_deploy",
+      component: <GitOpsDeployPage />,
+    },
+  ];
 
   const handleRunNode = (id: string) => {
     const node = nodes.find((n) => n.id === id);
@@ -201,11 +167,11 @@ export function WorkflowCanvas({
       setTimeout(() => handleRunNode(node.id), Math.random() * 1000);
     });
   };
-
+  const matchedPage = pages.find((page) => page.id === nodes[0]?.type);
   return (
-    <div className="flex-1 flex flex-col bg-background relative">
+    <div className="flex-1 w-1/5 flex flex-col bg-background relative">
       {/* Toolbar */}
-      <div className="border-b border-border bg-white px-6 py-3 flex items-center justify-between">
+      {/* <div className="border-b border-border bg-white px-6 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <button
             onClick={handleRunAll}
@@ -262,7 +228,7 @@ export function WorkflowCanvas({
             <Maximize className="w-4 h-4" />
           </button>
         </div>
-      </div>
+      </div> */}
 
       {/* Canvas */}
       <div
@@ -275,7 +241,13 @@ export function WorkflowCanvas({
           backgroundSize: `${20 * zoom}px ${20 * zoom}px`,
         }}
       >
-        <div
+        {nodes.length > 0
+          ? matchedPage
+            ? matchedPage.component
+            : "Normal page"
+          : "Normal page"}
+
+        {/* <div
           style={{
             transform: `scale(${zoom})`,
             transformOrigin: "top left",
@@ -283,7 +255,7 @@ export function WorkflowCanvas({
             minWidth: "100%",
           }}
         >
-          {/* Connections */}
+
           <svg
             className="absolute inset-0 w-full h-full pointer-events-none"
             style={{ zIndex: 0 }}
@@ -313,7 +285,6 @@ export function WorkflowCanvas({
             })}
           </svg>
 
-          {/* Nodes */}
           {nodes.map((node) => (
             <WorkflowNode
               key={node.id}
@@ -327,7 +298,6 @@ export function WorkflowCanvas({
             />
           ))}
 
-          {/* Empty State */}
           {nodes.length === 0 && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <div className="text-center">
@@ -344,7 +314,7 @@ export function WorkflowCanvas({
               </div>
             </div>
           )}
-        </div>
+        </div> */}
       </div>
 
       {/* Background Tasks Panel */}
